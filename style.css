@@ -429,3 +429,68 @@ body.video-open{overflow:hidden;}
  #guessphrase .symbol-card img{max-height:52vh;aspect-ratio:4/3;object-fit:contain}
 }
 @media(prefers-reduced-motion:reduce){#guessphrase .symbol-image-enter{animation:none}}
+
+
+/* TV / laptop landscape fit: keep each round inside one 16:9 viewport. */
+@media screen and (min-width: 701px) and (orientation: landscape) {
+  html, body { width:100%; height:100%; min-height:0; }
+  body { min-height:100dvh; height:100dvh; padding:0; overflow:hidden; }
+  body:before { inset:7px; }
+  .app { width:min(100vw, 177.78dvh); height:100dvh; min-height:0; max-height:100dvh; }
+  .screen { min-height:0; height:100%; max-height:100%; overflow:hidden; }
+  .screen.active { min-height:0; height:100%; max-height:100%; justify-content:center; overflow:hidden; }
+
+  /* Keep the clue cards and controls visible without scrolling. */
+  .film-screen { padding:clamp(10px,2vh,22px) clamp(18px,3vw,42px)!important; gap:0; }
+  .film-screen > .film-snow { pointer-events:none; }
+  .film-screen .eyebrow, .film-screen .intro { display:none!important; }
+  .film-screen h2 { font-size:clamp(25px,3.2vh,38px); margin:0 0 5px!important; }
+  .film-topline { min-height:26px; align-items:center; }
+  .film-progress { margin:4px auto 8px!important; font-size:clamp(13px,1.8vh,17px)!important; }
+  .clue-grid { width:min(100%,1050px); gap:clamp(8px,1.2vw,16px)!important; margin:0 auto 8px!important; }
+  .clue-card { max-height:31vh; aspect-ratio:1.15!important; }
+  .film-actions { margin-top:5px!important; }
+  .film-screen .controls { margin-top:4px!important; }
+
+  /* Round 2: remove explanatory copy; cassettes and actions get the space. */
+  .time-screen { padding:clamp(10px,2vh,22px) clamp(18px,3vw,42px)!important; gap:4px; }
+  .time-screen > .eyebrow, .time-screen > .intro { display:none!important; }
+  .time-screen h2 { font-size:clamp(26px,3.5vh,40px); margin:0 0 2px!important; }
+  .time-stage-label { margin:0 auto 2px!important; font-size:clamp(11px,1.5vh,14px)!important; }
+  .time-board { width:min(100%,1100px); margin:clamp(8px,1.5vh,16px) auto!important; gap:clamp(10px,2vw,24px)!important; }
+  .time-cell { max-height:33vh; }
+  .time-actions { margin-top:3px!important; }
+  .time-screen .controls { margin-top:3px!important; }
+
+  /* Round 3: prioritize the film fragment over decorative headings. */
+  .whatnext-screen { padding:clamp(8px,1.5vh,16px) clamp(16px,3vw,38px)!important; gap:0; }
+  .whatnext-screen > .eyebrow, .whatnext-screen > h2,
+  .whatnext-screen > .intro { display:none!important; }
+  .whatnext-panel { width:min(100%,1500px)!important; max-width:100%; padding:4px 8px!important; margin:0 auto!important; }
+  .whatnext-panel .question-tag { margin:0 0 3px!important; font-size:11px!important; }
+  .whatnext-panel .whatnext-prompt { margin:0 0 5px!important; font-size:clamp(16px,2.1vh,23px)!important; }
+  .whatnext-video { width:auto!important; height:auto!important; max-width:100%!important; max-height:66vh!important; }
+  .whatnext-choices { width:min(100%,850px)!important; grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:8px!important; margin:8px auto 2px!important; }
+  .whatnext-choices button { min-height:46px; padding:9px 12px!important; font-size:clamp(13px,1.7vh,17px)!important; }
+  .whatnext-result { margin:6px auto!important; }
+  .whatnext-next-wrap { margin-top:5px!important; }
+  .whatnext-screen .controls { margin-top:3px!important; }
+
+  /* Round 4: large riddle image, compact navigation. */
+  .symbol-screen { padding:clamp(8px,1.5vh,16px) 18px!important; gap:5px!important; }
+  .symbol-screen > .eyebrow { display:none!important; }
+  .symbol-screen h2 { font-size:clamp(25px,3.2vh,38px); margin:0!important; }
+  .symbol-gallery { width:100%!important; flex:1 1 auto; min-height:0; margin:4px auto!important; }
+  .symbol-card { height:100%; max-height:70vh; display:flex; align-items:center; justify-content:center; }
+  .symbol-card img { width:100%; height:100%; max-height:70vh!important; aspect-ratio:auto!important; object-fit:contain; }
+  .symbol-controls, .symbol-screen .controls { flex:0 0 auto; margin:3px auto!important; }
+}
+
+/* Short landscape screens (many TVs and laptop windows). */
+@media screen and (min-width: 701px) and (orientation: landscape) and (max-height: 760px) {
+  .film-screen h2, .time-screen h2, .symbol-screen h2 { display:none!important; }
+  .clue-card { max-height:27vh; }
+  .time-board { margin:5px auto!important; }
+  .whatnext-video { max-height:61vh!important; }
+  .symbol-card, .symbol-card img { max-height:64vh!important; }
+}

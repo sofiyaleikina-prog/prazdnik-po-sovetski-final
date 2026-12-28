@@ -8,8 +8,8 @@ document.getElementById('startBtn').addEventListener('click',()=>{startMusic();s
 musicToggle.addEventListener('click',()=>{musicEnabled=!musicEnabled;if(musicEnabled){startMusic();musicToggle.textContent='♫';musicToggle.setAttribute('aria-label','Выключить музыку')}else{music.pause();musicToggle.textContent='♪';musicToggle.setAttribute('aria-label','Включить музыку')}});
 document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>show('home')));
 document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',()=>show('menu')));
-document.querySelectorAll('[data-round]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.round);if(b.dataset.round==='time')buildTimeBoard();if(b.dataset.round==='whatnext')startWhatNextRound()}));
-// Round 4 — show one picture riddle at a time, without revealing its phrase.
+document.querySelectorAll('[data-round]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.round);if(b.dataset.round==='time')buildTimeBoard();if(b.dataset.round==='whatnext')startWhatNextRound();if(b.dataset.round==='guessphrase')startSymbolRound()}));
+// Round 4 — one independently preloaded picture per riddle.
 const symbolImages = [
   {src:'symbol-01-bayan.png', alt:'Коза с баяном и удивлённый деревенский мужчина'},
   {src:'symbol-02-garden.png', alt:'Козёл забирается в огород с грядками'},
@@ -20,23 +20,36 @@ const symbolImages = [
 let symbolIndex = 0;
 const symbolImage = document.getElementById('symbolImage');
 const symbolNext = document.getElementById('symbolNext');
+// Warm the browser image cache before guests advance through the riddles.
+symbolImages.forEach(item => { const preload = new Image(); preload.src = item.src; });
 function renderSymbolImage(){
   if(!symbolImage || !symbolNext) return;
   const item = symbolImages[symbolIndex];
-  symbolImage.src = item.src;
+  const nextSrc = new URL(item.src, document.baseURI).href;
+  if (symbolImage.src !== nextSrc) symbolImage.src = item.src;
+  symbolImage.dataset.symbolIndex = String(symbolIndex);
   symbolImage.alt = `Картинка-загадка ${symbolIndex+1} из ${symbolImages.length}: ${item.alt}`;
   symbolImage.parentElement.classList.remove('symbol-image-enter');
   void symbolImage.parentElement.offsetWidth;
   symbolImage.parentElement.classList.add('symbol-image-enter');
-  symbolNext.innerHTML = symbolIndex === symbolImages.length-1
-    ? '<span aria-hidden="true">✦</span> Завершить раунд <span aria-hidden="true">✦</span>'
-    : '<span aria-hidden="true">✦</span> Следующая картинка <span aria-hidden="true">✦</span>';
+  symbolNext.textContent = symbolIndex === symbolImages.length-1 ? '✦ Завершить раунд ✦' : '✦ Следующая картинка ✦';
+}
+function startSymbolRound(){
+  symbolIndex = 0;
+  renderSymbolImage();
 }
 if(symbolNext){
-  symbolNext.addEventListener('click',()=>{
-    if(symbolIndex < symbolImages.length-1){symbolIndex++;renderSymbolImage();}
-    else {symbolIndex=0;renderSymbolImage();show('menu');}
-  });
+  symbolNext.onclick = () => {
+    const current = Number(symbolImage?.dataset.symbolIndex ?? symbolIndex);
+    if(current < symbolImages.length - 1){
+      symbolIndex = current + 1;
+      renderSymbolImage();
+    } else {
+      startSymbolRound();
+      show('menu');
+    }
+  };
+  renderSymbolImage();
 }
 
 // Soft snowfall on the title screen and the round-selection menu.
@@ -236,9 +249,18 @@ function playTimeClip(id) {
   overlay.classList.remove('hidden');
   document.body.classList.add('video-open');
   timeVideo.pause();
+  timeVideo.preload = 'auto';
   timeVideo.src = song.src;
   timeVideo.load();
-  timeVideo.play().catch(() => {});
+  const beginPlayback = () => {
+    timeVideo.removeEventListener('canplay', beginPlayback);
+    timeVideo.play().catch(() => {
+      // Keep native controls available if the browser blocks scripted playback.
+      timeVideo.setAttribute('controls', '');
+    });
+  };
+  timeVideo.addEventListener('canplay', beginPlayback, { once: true });
+  if (timeVideo.readyState >= 3) beginPlayback();
   document.querySelectorAll('.cassette-card').forEach(card => card.classList.toggle('currently-playing', Number(card.dataset.songId) === id));
 }
 function closeTimeVideoOverlay() {
@@ -438,14 +460,16 @@ function startWhatNextTask(index) {
   whatNextNextTask.textContent = index === whatNextTasks.length - 1 ? '✦ Завершить раунд ✦' : '✦ Следующее задание ✦';
   whatNextVideoWrap.classList.remove('hidden');
   whatNextVideo.pause();
+  whatNextVideo.preload = 'auto';
   whatNextVideo.removeAttribute('src');
-  whatNextVideo.src = whatNextTask.video;
-  whatNextVideo.load();
+  // Attach the readiness listener BEFORE assigning/loading the new source.
   const playFromStart = () => {
-    whatNextVideo.removeEventListener('loadedmetadata', playFromStart);
+    whatNextVideo.removeEventListener('canplay', playFromStart);
     whatNextVideo.play().catch(() => whatNextVideo.setAttribute('controls', ''));
   };
-  whatNextVideo.addEventListener('loadedmetadata', playFromStart);
+  whatNextVideo.addEventListener('canplay', playFromStart, { once: true });
+  whatNextVideo.src = whatNextTask.video;
+  whatNextVideo.load();
 }
 function startWhatNextRound() { startWhatNextTask(0); }
 function pauseWhatNextForAnswer() {
@@ -483,7 +507,6 @@ function chooseWhatNextAnswer(picked) {
   }
   whatNextResult.classList.remove('hidden');
   whatNextVideoWrap.classList.remove('hidden');
-  whatNextVideo.currentTime = whatNextTask.pauseAt;
   whatNextVideo.play().catch(() => whatNextVideo.setAttribute('controls', ''));
 }
 whatNextVideo.addEventListener('timeupdate', () => {
