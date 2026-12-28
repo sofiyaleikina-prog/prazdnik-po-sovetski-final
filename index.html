@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061746">
+  <title>Новый год по-советски</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <audio id="bgMusic" src="christmas-spirit(chosic.com).mp3" loop preload="auto"></audio>
+  <main class="app">
+    <section id="home" class="screen active" aria-label="Заставка Новый год по-советски">
+      <div class="home-art" role="img" aria-label="Юрий Никулин, Юрий Яковлев и Людмила Гурченко на новогодней заставке"></div>
+      <div class="star-glow" aria-hidden="true"></div>
+      <div class="home-snow" id="snowLayer" aria-hidden="true"></div>
+      <button class="art-start-button" id="startBtn" aria-label="Начать игру"></button>
+      <button class="music-toggle" id="musicToggle" type="button" aria-label="Выключить музыку" title="Музыка">♫</button>
+    </section>
+
+    <section id="menu" class="screen">
+      <div class="menu-snow" id="menuSnow" aria-hidden="true"></div>
+      <h2 class="menu-title">Программа вечера</h2>
+      <div class="round-grid">
+        <button class="round-card" data-round="film"><span class="card-corner corner-tl" aria-hidden="true">❧</span><span class="card-corner corner-tr" aria-hidden="true">❧</span><span class="card-corner corner-bl" aria-hidden="true">❧</span><span class="card-corner corner-br" aria-hidden="true">❧</span><span class="round-number">01</span><span class="round-art art-film" aria-hidden="true"><img src="round-film.png" alt="Винтажная киноплёнка и хлопушка" /></span><strong>Угадай фильм по уликам</strong></button>
+        <button class="round-card" data-round="time"><span class="card-corner corner-tl" aria-hidden="true">❧</span><span class="card-corner corner-tr" aria-hidden="true">❧</span><span class="card-corner corner-bl" aria-hidden="true">❧</span><span class="card-corner corner-br" aria-hidden="true">❧</span><span class="round-number">02</span><span class="round-art art-cassette" aria-hidden="true"><img src="round-cassette.png" alt="Старинная аудиокассета" /></span><strong>Машина времени</strong></button>
+        <button class="round-card" data-round="whatnext"><span class="card-corner corner-tl" aria-hidden="true">❧</span><span class="card-corner corner-tr" aria-hidden="true">❧</span><span class="card-corner corner-bl" aria-hidden="true">❧</span><span class="card-corner corner-br" aria-hidden="true">❧</span><span class="round-number">03</span><span class="round-art art-tv" aria-hidden="true"><img src="round-tv.png" alt="Ретро-телевизор" /></span><strong>Что было дальше?</strong></button>
+        <button class="round-card" data-round="guessphrase"><span class="card-corner corner-tl" aria-hidden="true">❧</span><span class="card-corner corner-tr" aria-hidden="true">❧</span><span class="card-corner corner-bl" aria-hidden="true">❧</span><span class="card-corner corner-br" aria-hidden="true">❧</span><span class="round-number">04</span><span class="round-art art-ornament" aria-hidden="true"><img src="round-ornament.png" alt="Красная ёлочная игрушка с золотым узором" /></span><strong>Символ года</strong></button>
+      </div>
+      <button class="home-return" data-home><span aria-hidden="true">✦</span> В начало <span aria-hidden="true">✦</span></button>
+    </section>
+
+    <section id="film" class="screen film-screen">
+      <div class="film-snow" id="filmSnow" aria-hidden="true"></div>
+      <div class="film-topline"><p class="eyebrow">раунд 01</p><button class="help-friend" id="helpFriend" type="button">✦ Помощь друга <b>1</b></button></div>
+      <h2>Угадай фильм по уликам</h2>
+      <p class="intro">Открывайте карточки, рассматривайте предметы и угадывайте советский фильм.</p>
+      <div class="film-progress"><span id="filmCount">ФИЛЬМ 1 ИЗ 3</span><span id="openedCount">Открыто улик: 0 из 3</span></div>
+      <div class="clue-grid" id="clueGrid" aria-label="Карточки с уликами"></div>
+      <div class="film-feedback hidden" id="helpMessage">Помощь друга использована. Дополнительная улика открыта!</div>
+      <div class="film-answer hidden" id="filmAnswer" aria-live="polite"><span class="answer-caption">ПРАВИЛЬНЫЙ ОТВЕТ</span><strong id="filmAnswerTitle"></strong></div>
+      <div class="film-actions"><button class="answer-reveal-button" id="showFilmAnswer" type="button"><span aria-hidden="true">✦</span> Показать ответ <span aria-hidden="true">✦</span></button><button class="answer-reveal-button next-film-button hidden" id="nextFilm" type="button"><span aria-hidden="true">✦</span> Следующий фильм <span aria-hidden="true">✦</span></button></div>
+      <div class="controls"><button class="menu-return-button" data-menu type="button"><span aria-hidden="true">✦</span> В меню <span aria-hidden="true">✦</span></button></div>
+    </section>
+
+    <section id="whatnext" class="screen whatnext-screen">
+      <div class="whatnext-snow" id="whatnextSnow" aria-hidden="true"></div>
+      <p class="eyebrow">раунд 03</p>
+      <h2>Что было дальше?</h2>
+      <p class="intro">Досмотри сцену до паузы и выбери, что произошло дальше.</p>
+      <div class="question-panel whatnext-panel">
+        <div class="question-tag" id="whatnextQuestionTag">ЗАДАНИЕ 1</div>
+        <h3 class="whatnext-prompt" id="whatnextPrompt">Какая фраза прозвучит дальше?</h3>
+        <div class="whatnext-video-wrap" id="whatnextVideoWrap">
+          <video id="whatnextVideo" class="whatnext-video" playsinline preload="metadata"></video>
+        </div>
+        <div class="whatnext-choices hidden" id="whatnextChoices" aria-label="Варианты ответа"></div>
+        <div class="whatnext-result hidden" id="whatnextResult" aria-live="polite"></div>
+        <div class="whatnext-ended hidden" id="whatnextEnded" aria-hidden="true"></div>
+        <div class="whatnext-next-wrap"><button class="answer-reveal-button hidden" id="whatnextNextTask" type="button"><span aria-hidden="true">✦</span> Следующее задание <span aria-hidden="true">✦</span></button></div>
+      </div>
+      <div class="controls"><button class="menu-return-button" data-menu type="button"><span aria-hidden="true">✦</span> В меню <span aria-hidden="true">✦</span></button></div>
+    </section>
+
+    <section id="guessphrase" class="screen symbol-screen">
+      <div class="symbol-snow" aria-hidden="true"></div>
+      <p class="eyebrow">раунд 04</p>
+      <h2>Символ года</h2>
+      <div class="symbol-gallery" aria-label="Картинка-загадка">
+        <figure class="symbol-card"><img id="symbolImage" src="symbol-01-bayan.png" alt="Картинка-загадка 1 из 5" loading="eager"></figure>
+      </div>
+      <div class="symbol-controls">
+        <button class="answer-reveal-button" id="symbolNext" type="button"><span aria-hidden="true">✦</span> Следующая картинка <span aria-hidden="true">✦</span></button>
+      </div>
+      <div class="controls"><button class="menu-return-button" data-menu type="button"><span aria-hidden="true">✦</span> В меню <span aria-hidden="true">✦</span></button></div>
+    </section>
+
+    <section id="time" class="screen time-screen">
+      <div class="time-snow" id="timeSnow" aria-hidden="true"></div>
+      <p class="eyebrow">раунд 02</p>
+      <h2>Машина времени</h2>
+      <p class="time-stage-label" id="timeStageLabel">ЗАДАНИЕ 1 ИЗ 2</p>
+      <p class="intro">Посмотри три музыкальных фрагмента, затем расставь кассеты от самой ранней песни к самой поздней.</p>
+      <p class="time-hint" id="timeHint" hidden></p>
+      <div id="timeBoard" class="time-board" aria-label="Кассеты. Перетаскивай их, чтобы поменять местами"></div>
+      <div class="time-video-overlay hidden" id="timeVideoOverlay" role="dialog" aria-modal="true" aria-label="Просмотр музыкального клипа">
+        <div class="time-video-modal">
+          <button class="time-video-close" id="closeTimeVideo" type="button" aria-label="Закрыть видео">×</button>
+          <video id="timeVideo" class="time-video" controls playsinline preload="metadata"></video>
+        </div>
+      </div>
+      <div class="time-result hidden" id="timeResult" aria-live="polite"></div>
+      <div class="time-actions">
+        <button class="answer-reveal-button" id="checkTimeOrder" type="button" disabled><span>✦</span> Проверить порядок <span>✦</span></button>
+        <button class="answer-reveal-button hidden" id="nextTimeStage" type="button"><span>✦</span> Следующая тройка <span>✦</span></button>
+      </div>
+      <div class="controls"><button class="menu-return-button" data-menu type="button"><span>✦</span> В меню <span>✦</span></button></div>
+    </section>
+  </main>
+  <script src="script.js?v=round4-symbol-year"></script>
+</body>
+</html>
